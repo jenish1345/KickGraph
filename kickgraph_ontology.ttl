@@ -1,0 +1,722 @@
+@prefix kg: <http://kickgraph.io/ontology#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+# ============================================================
+# KickGraph — Semantic Football Intelligence System
+# OWL Ontology (TBox + ABox)  |  Version 1.0.0
+# ============================================================
+
+<http://kickgraph.io/ontology>
+    a owl:Ontology ;
+    dc:title "KickGraph — Semantic Football Intelligence System" ;
+    dc:description "An OWL ontology modelling the football world: players, clubs, leagues, managers, nations and transfers." ;
+    dc:creator "KickGraph Engineer" ;
+    owl:versionInfo "1.0.0" .
+
+# ============================================================
+# PHASE 1 — TBox: Class Definitions
+# ============================================================
+
+kg:Player a owl:Class ;
+    rdfs:label "Player" ;
+    rdfs:comment "A professional football player." .
+
+kg:Club a owl:Class ;
+    rdfs:label "Club" ;
+    rdfs:comment "A professional football club." .
+
+kg:League a owl:Class ;
+    rdfs:label "League" ;
+    rdfs:comment "A football league or competition." .
+
+kg:Manager a owl:Class ;
+    rdfs:label "Manager" ;
+    rdfs:comment "A football club manager / head coach." .
+
+kg:Nation a owl:Class ;
+    rdfs:label "Nation" ;
+    rdfs:comment "A country or nation state." .
+
+kg:Transfer a owl:Class ;
+    rdfs:label "Transfer" ;
+    rdfs:comment "A player transfer event between two clubs." .
+
+# ============================================================
+# OWL Axioms
+# ============================================================
+
+# Axiom 1: Player and Manager are Disjoint
+[] a owl:AllDisjointClasses ;
+    owl:members ( kg:Player kg:Manager ) .
+
+# Axiom 2: Club must competesIn exactly 1 League
+kg:Club rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty kg:competesIn ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass kg:League
+] .
+
+# Axiom 3: Player hasNationality at least 1 Nation
+kg:Player rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty kg:hasNationality ;
+    owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass kg:Nation
+] .
+
+# ============================================================
+# Object Properties
+# ============================================================
+
+kg:playsFor a owl:ObjectProperty ;
+    rdfs:label "playsFor" ;
+    rdfs:domain kg:Player ;
+    rdfs:range kg:Club ;
+    rdfs:comment "Relates a player to the club they currently play for." .
+
+kg:managedBy a owl:ObjectProperty ;
+    rdfs:label "managedBy" ;
+    rdfs:domain kg:Club ;
+    rdfs:range kg:Manager ;
+    rdfs:comment "Relates a club to its current manager." .
+
+kg:competesIn a owl:ObjectProperty ;
+    rdfs:label "competesIn" ;
+    rdfs:domain kg:Club ;
+    rdfs:range kg:League ;
+    rdfs:comment "Relates a club to the league it competes in." .
+
+kg:belongsTo a owl:ObjectProperty ;
+    rdfs:label "belongsTo" ;
+    rdfs:domain kg:League ;
+    rdfs:range kg:Nation ;
+    rdfs:comment "Relates a league to the nation it belongs to." .
+
+kg:transferredTo a owl:ObjectProperty ;
+    rdfs:label "transferredTo" ;
+    rdfs:domain kg:Transfer ;
+    rdfs:range kg:Club ;
+    rdfs:comment "Relates a transfer event to the destination club." .
+
+kg:transferredFrom a owl:ObjectProperty ;
+    rdfs:label "transferredFrom" ;
+    rdfs:domain kg:Transfer ;
+    rdfs:range kg:Club ;
+    rdfs:comment "Relates a transfer event to the source club." .
+
+kg:involvesPlayer a owl:ObjectProperty ;
+    rdfs:label "involvesPlayer" ;
+    rdfs:domain kg:Transfer ;
+    rdfs:range kg:Player ;
+    rdfs:comment "Relates a transfer event to the player being transferred." .
+
+kg:hasNationality a owl:ObjectProperty ;
+    rdfs:label "hasNationality" ;
+    rdfs:domain [ owl:unionOf ( kg:Player kg:Manager ) ] ;
+    rdfs:range kg:Nation ;
+    rdfs:comment "Relates a person to their nation of nationality." .
+
+# ============================================================
+# Datatype Properties
+# ============================================================
+
+kg:playerName a owl:DatatypeProperty ;
+    rdfs:label "playerName" ;
+    rdfs:domain kg:Player ;
+    rdfs:range xsd:string .
+
+kg:managerName a owl:DatatypeProperty ;
+    rdfs:label "managerName" ;
+    rdfs:domain kg:Manager ;
+    rdfs:range xsd:string .
+
+kg:clubName a owl:DatatypeProperty ;
+    rdfs:label "clubName" ;
+    rdfs:domain kg:Club ;
+    rdfs:range xsd:string .
+
+kg:leagueName a owl:DatatypeProperty ;
+    rdfs:label "leagueName" ;
+    rdfs:domain kg:League ;
+    rdfs:range xsd:string .
+
+kg:nationName a owl:DatatypeProperty ;
+    rdfs:label "nationName" ;
+    rdfs:domain kg:Nation ;
+    rdfs:range xsd:string .
+
+kg:age a owl:DatatypeProperty ;
+    rdfs:label "age" ;
+    rdfs:domain [ owl:unionOf ( kg:Player kg:Manager ) ] ;
+    rdfs:range xsd:integer .
+
+kg:position a owl:DatatypeProperty ;
+    rdfs:label "position" ;
+    rdfs:domain kg:Player ;
+    rdfs:range xsd:string .
+
+kg:marketValue a owl:DatatypeProperty ;
+    rdfs:label "marketValue" ;
+    rdfs:comment "Market value in millions of euros." ;
+    rdfs:domain kg:Player ;
+    rdfs:range xsd:decimal .
+
+kg:transferFee a owl:DatatypeProperty ;
+    rdfs:label "transferFee" ;
+    rdfs:comment "Transfer fee in millions of euros." ;
+    rdfs:domain kg:Transfer ;
+    rdfs:range xsd:decimal .
+
+kg:goals a owl:DatatypeProperty ;
+    rdfs:label "goals" ;
+    rdfs:comment "Goals scored in the current season." ;
+    rdfs:domain kg:Player ;
+    rdfs:range xsd:integer .
+
+kg:assists a owl:DatatypeProperty ;
+    rdfs:label "assists" ;
+    rdfs:comment "Assists provided in the current season." ;
+    rdfs:domain kg:Player ;
+    rdfs:range xsd:integer .
+
+kg:transferYear a owl:DatatypeProperty ;
+    rdfs:label "transferYear" ;
+    rdfs:domain kg:Transfer ;
+    rdfs:range xsd:integer .
+
+# ============================================================
+# PHASE 2 — ABox: Nations
+# ============================================================
+
+kg:France a kg:Nation ;      kg:nationName "France" .
+kg:Egypt a kg:Nation ;       kg:nationName "Egypt" .
+kg:Norway a kg:Nation ;      kg:nationName "Norway" .
+kg:Brazil a kg:Nation ;      kg:nationName "Brazil" .
+kg:Argentina a kg:Nation ;   kg:nationName "Argentina" .
+kg:England a kg:Nation ;     kg:nationName "England" .
+kg:Portugal a kg:Nation ;    kg:nationName "Portugal" .
+kg:Germany a kg:Nation ;     kg:nationName "Germany" .
+kg:Spain a kg:Nation ;       kg:nationName "Spain" .
+kg:Belgium a kg:Nation ;     kg:nationName "Belgium" .
+kg:Netherlands a kg:Nation ; kg:nationName "Netherlands" .
+kg:Senegal a kg:Nation ;     kg:nationName "Senegal" .
+kg:Nigeria a kg:Nation ;     kg:nationName "Nigeria" .
+kg:Italy a kg:Nation ;       kg:nationName "Italy" .
+kg:Uruguay a kg:Nation ;     kg:nationName "Uruguay" .
+kg:Croatia a kg:Nation ;     kg:nationName "Croatia" .
+kg:Denmark a kg:Nation ;     kg:nationName "Denmark" .
+kg:Austria a kg:Nation ;     kg:nationName "Austria" .
+
+# ============================================================
+# ABox: Leagues
+# ============================================================
+
+kg:PremierLeague a kg:League ;
+    kg:leagueName "Premier League" ;
+    kg:belongsTo kg:England .
+
+kg:LaLiga a kg:League ;
+    kg:leagueName "La Liga" ;
+    kg:belongsTo kg:Spain .
+
+kg:SerieA a kg:League ;
+    kg:leagueName "Serie A" ;
+    kg:belongsTo kg:Italy .
+
+kg:Bundesliga a kg:League ;
+    kg:leagueName "Bundesliga" ;
+    kg:belongsTo kg:Germany .
+
+kg:Ligue1 a kg:League ;
+    kg:leagueName "Ligue 1" ;
+    kg:belongsTo kg:France .
+
+# ============================================================
+# ABox: Clubs
+# ============================================================
+
+kg:RealMadrid a kg:Club ;
+    kg:clubName "Real Madrid" ;
+    kg:competesIn kg:LaLiga .
+
+kg:Barcelona a kg:Club ;
+    kg:clubName "FC Barcelona" ;
+    kg:competesIn kg:LaLiga .
+
+kg:AtleticoMadrid a kg:Club ;
+    kg:clubName "Atlético Madrid" ;
+    kg:competesIn kg:LaLiga .
+
+kg:ManchesterCity a kg:Club ;
+    kg:clubName "Manchester City" ;
+    kg:competesIn kg:PremierLeague .
+
+kg:Liverpool a kg:Club ;
+    kg:clubName "Liverpool FC" ;
+    kg:competesIn kg:PremierLeague .
+
+kg:Arsenal a kg:Club ;
+    kg:clubName "Arsenal FC" ;
+    kg:competesIn kg:PremierLeague .
+
+kg:Chelsea a kg:Club ;
+    kg:clubName "Chelsea FC" ;
+    kg:competesIn kg:PremierLeague .
+
+kg:BayernMunich a kg:Club ;
+    kg:clubName "Bayern Munich" ;
+    kg:competesIn kg:Bundesliga .
+
+kg:BVB a kg:Club ;
+    kg:clubName "Borussia Dortmund" ;
+    kg:competesIn kg:Bundesliga .
+
+kg:Juventus a kg:Club ;
+    kg:clubName "Juventus FC" ;
+    kg:competesIn kg:SerieA .
+
+kg:Inter a kg:Club ;
+    kg:clubName "Inter Milan" ;
+    kg:competesIn kg:SerieA .
+
+kg:PSG a kg:Club ;
+    kg:clubName "Paris Saint-Germain" ;
+    kg:competesIn kg:Ligue1 .
+
+# ============================================================
+# ABox: Managers
+# ============================================================
+
+kg:CarloAncelotti a kg:Manager ;
+    kg:managerName "Carlo Ancelotti" ;
+    kg:age 65 ;
+    kg:hasNationality kg:Italy .
+
+kg:PepGuardiola a kg:Manager ;
+    kg:managerName "Pep Guardiola" ;
+    kg:age 53 ;
+    kg:hasNationality kg:Spain .
+
+kg:MikelArteta a kg:Manager ;
+    kg:managerName "Mikel Arteta" ;
+    kg:age 42 ;
+    kg:hasNationality kg:Spain .
+
+kg:ArneSlot a kg:Manager ;
+    kg:managerName "Arne Slot" ;
+    kg:age 46 ;
+    kg:hasNationality kg:Netherlands .
+
+kg:HansiFlick a kg:Manager ;
+    kg:managerName "Hansi Flick" ;
+    kg:age 59 ;
+    kg:hasNationality kg:Germany .
+
+kg:DiegoSimeone a kg:Manager ;
+    kg:managerName "Diego Simeone" ;
+    kg:age 54 ;
+    kg:hasNationality kg:Argentina .
+
+kg:VincentKompany a kg:Manager ;
+    kg:managerName "Vincent Kompany" ;
+    kg:age 38 ;
+    kg:hasNationality kg:Belgium .
+
+kg:ThiagoMotta a kg:Manager ;
+    kg:managerName "Thiago Motta" ;
+    kg:age 42 ;
+    kg:hasNationality kg:Italy .
+
+kg:SimoneInzaghi a kg:Manager ;
+    kg:managerName "Simone Inzaghi" ;
+    kg:age 48 ;
+    kg:hasNationality kg:Italy .
+
+kg:LuisEnrique a kg:Manager ;
+    kg:managerName "Luis Enrique" ;
+    kg:age 54 ;
+    kg:hasNationality kg:Spain .
+
+# Assign managers to clubs
+kg:RealMadrid    kg:managedBy kg:CarloAncelotti .
+kg:ManchesterCity kg:managedBy kg:PepGuardiola .
+kg:Arsenal       kg:managedBy kg:MikelArteta .
+kg:Liverpool     kg:managedBy kg:ArneSlot .
+kg:Barcelona     kg:managedBy kg:HansiFlick .
+kg:AtleticoMadrid kg:managedBy kg:DiegoSimeone .
+kg:BayernMunich  kg:managedBy kg:VincentKompany .
+kg:Juventus      kg:managedBy kg:ThiagoMotta .
+kg:Inter         kg:managedBy kg:SimoneInzaghi .
+kg:PSG           kg:managedBy kg:LuisEnrique .
+
+# ============================================================
+# ABox: Players  (25 players across all 5 leagues)
+# ============================================================
+
+# --- Kylian Mbappé  (Real Madrid / La Liga) ---
+kg:Mbappe a kg:Player ;
+    kg:playerName "Kylian Mbappé" ;
+    kg:age 26 ;
+    kg:position "Forward" ;
+    kg:marketValue 200.0 ;
+    kg:goals 28 ;
+    kg:assists 8 ;
+    kg:playsFor kg:RealMadrid ;
+    kg:hasNationality kg:France .
+
+# --- Mohamed Salah  (Liverpool / PL) ---
+kg:Salah a kg:Player ;
+    kg:playerName "Mohamed Salah" ;
+    kg:age 32 ;
+    kg:position "Forward" ;
+    kg:marketValue 60.0 ;
+    kg:goals 27 ;
+    kg:assists 14 ;
+    kg:playsFor kg:Liverpool ;
+    kg:hasNationality kg:Egypt .
+
+# --- Erling Haaland  (Man City / PL) ---
+kg:Haaland a kg:Player ;
+    kg:playerName "Erling Haaland" ;
+    kg:age 24 ;
+    kg:position "Striker" ;
+    kg:marketValue 180.0 ;
+    kg:goals 31 ;
+    kg:assists 5 ;
+    kg:playsFor kg:ManchesterCity ;
+    kg:hasNationality kg:Norway .
+
+# --- Vinícius Jr.  (Real Madrid / La Liga) ---
+kg:ViniciusJr a kg:Player ;
+    kg:playerName "Vinícius Jr." ;
+    kg:age 24 ;
+    kg:position "Forward" ;
+    kg:marketValue 180.0 ;
+    kg:goals 22 ;
+    kg:assists 11 ;
+    kg:playsFor kg:RealMadrid ;
+    kg:hasNationality kg:Brazil .
+
+# --- Jude Bellingham  (Real Madrid / La Liga) ---
+kg:Bellingham a kg:Player ;
+    kg:playerName "Jude Bellingham" ;
+    kg:age 21 ;
+    kg:position "Midfielder" ;
+    kg:marketValue 180.0 ;
+    kg:goals 19 ;
+    kg:assists 12 ;
+    kg:playsFor kg:RealMadrid ;
+    kg:hasNationality kg:England .
+
+# --- Lamine Yamal  (Barcelona / La Liga) ---
+kg:Yamal a kg:Player ;
+    kg:playerName "Lamine Yamal" ;
+    kg:age 17 ;
+    kg:position "Forward" ;
+    kg:marketValue 120.0 ;
+    kg:goals 15 ;
+    kg:assists 18 ;
+    kg:playsFor kg:Barcelona ;
+    kg:hasNationality kg:Spain .
+
+# --- Rodri  (Man City / PL) ---
+kg:Rodri a kg:Player ;
+    kg:playerName "Rodri" ;
+    kg:age 28 ;
+    kg:position "Midfielder" ;
+    kg:marketValue 120.0 ;
+    kg:goals 8 ;
+    kg:assists 10 ;
+    kg:playsFor kg:ManchesterCity ;
+    kg:hasNationality kg:Spain .
+
+# --- Phil Foden  (Man City / PL) ---
+kg:Foden a kg:Player ;
+    kg:playerName "Phil Foden" ;
+    kg:age 24 ;
+    kg:position "Midfielder" ;
+    kg:marketValue 130.0 ;
+    kg:goals 21 ;
+    kg:assists 9 ;
+    kg:playsFor kg:ManchesterCity ;
+    kg:hasNationality kg:England .
+
+# --- Bukayo Saka  (Arsenal / PL) ---
+kg:Saka a kg:Player ;
+    kg:playerName "Bukayo Saka" ;
+    kg:age 23 ;
+    kg:position "Forward" ;
+    kg:marketValue 150.0 ;
+    kg:goals 18 ;
+    kg:assists 14 ;
+    kg:playsFor kg:Arsenal ;
+    kg:hasNationality kg:England .
+
+# --- Martin Ødegaard  (Arsenal / PL) ---
+kg:Odegaard a kg:Player ;
+    kg:playerName "Martin Ødegaard" ;
+    kg:age 26 ;
+    kg:position "Midfielder" ;
+    kg:marketValue 110.0 ;
+    kg:goals 14 ;
+    kg:assists 11 ;
+    kg:playsFor kg:Arsenal ;
+    kg:hasNationality kg:Norway .
+
+# --- Robert Lewandowski  (Barcelona / La Liga) ---
+kg:Lewandowski a kg:Player ;
+    kg:playerName "Robert Lewandowski" ;
+    kg:age 36 ;
+    kg:position "Striker" ;
+    kg:marketValue 15.0 ;
+    kg:goals 23 ;
+    kg:assists 6 ;
+    kg:playsFor kg:Barcelona ;
+    kg:hasNationality kg:Germany .
+
+# --- Antoine Griezmann  (Atlético Madrid / La Liga) ---
+kg:Griezmann a kg:Player ;
+    kg:playerName "Antoine Griezmann" ;
+    kg:age 33 ;
+    kg:position "Forward" ;
+    kg:marketValue 25.0 ;
+    kg:goals 16 ;
+    kg:assists 9 ;
+    kg:playsFor kg:AtleticoMadrid ;
+    kg:hasNationality kg:France .
+
+# --- Raphinha  (Barcelona / La Liga) ---
+kg:Raphinha a kg:Player ;
+    kg:playerName "Raphinha" ;
+    kg:age 28 ;
+    kg:position "Forward" ;
+    kg:marketValue 70.0 ;
+    kg:goals 24 ;
+    kg:assists 13 ;
+    kg:playsFor kg:Barcelona ;
+    kg:hasNationality kg:Brazil .
+
+# --- Harry Kane  (Bayern Munich / Bundesliga) ---
+kg:Kane a kg:Player ;
+    kg:playerName "Harry Kane" ;
+    kg:age 31 ;
+    kg:position "Striker" ;
+    kg:marketValue 80.0 ;
+    kg:goals 30 ;
+    kg:assists 9 ;
+    kg:playsFor kg:BayernMunich ;
+    kg:hasNationality kg:England .
+
+# --- Leroy Sané  (Bayern Munich / Bundesliga) ---
+kg:Sane a kg:Player ;
+    kg:playerName "Leroy Sané" ;
+    kg:age 29 ;
+    kg:position "Forward" ;
+    kg:marketValue 45.0 ;
+    kg:goals 12 ;
+    kg:assists 10 ;
+    kg:playsFor kg:BayernMunich ;
+    kg:hasNationality kg:Germany .
+
+# --- Lautaro Martínez  (Inter / Serie A) ---
+kg:Lautaro a kg:Player ;
+    kg:playerName "Lautaro Martínez" ;
+    kg:age 27 ;
+    kg:position "Striker" ;
+    kg:marketValue 100.0 ;
+    kg:goals 25 ;
+    kg:assists 8 ;
+    kg:playsFor kg:Inter ;
+    kg:hasNationality kg:Argentina .
+
+# --- Marcus Thuram  (Inter / Serie A) ---
+kg:Thuram a kg:Player ;
+    kg:playerName "Marcus Thuram" ;
+    kg:age 27 ;
+    kg:position "Striker" ;
+    kg:marketValue 65.0 ;
+    kg:goals 18 ;
+    kg:assists 7 ;
+    kg:playsFor kg:Inter ;
+    kg:hasNationality kg:France .
+
+# --- Ousmane Dembélé  (PSG / Ligue 1) ---
+kg:Dembele a kg:Player ;
+    kg:playerName "Ousmane Dembélé" ;
+    kg:age 27 ;
+    kg:position "Forward" ;
+    kg:marketValue 70.0 ;
+    kg:goals 21 ;
+    kg:assists 16 ;
+    kg:playsFor kg:PSG ;
+    kg:hasNationality kg:France .
+
+# --- Bradley Barcola  (PSG / Ligue 1) ---
+kg:Barcola a kg:Player ;
+    kg:playerName "Bradley Barcola" ;
+    kg:age 22 ;
+    kg:position "Forward" ;
+    kg:marketValue 80.0 ;
+    kg:goals 19 ;
+    kg:assists 11 ;
+    kg:playsFor kg:PSG ;
+    kg:hasNationality kg:France .
+
+# --- Gavi  (Barcelona / La Liga) ---
+kg:Gavi a kg:Player ;
+    kg:playerName "Gavi" ;
+    kg:age 20 ;
+    kg:position "Midfielder" ;
+    kg:marketValue 80.0 ;
+    kg:goals 7 ;
+    kg:assists 10 ;
+    kg:playsFor kg:Barcelona ;
+    kg:hasNationality kg:Spain .
+
+# --- Pedri  (Barcelona / La Liga) ---
+kg:Pedri a kg:Player ;
+    kg:playerName "Pedri" ;
+    kg:age 22 ;
+    kg:position "Midfielder" ;
+    kg:marketValue 90.0 ;
+    kg:goals 9 ;
+    kg:assists 12 ;
+    kg:playsFor kg:Barcelona ;
+    kg:hasNationality kg:Spain .
+
+# --- Alexis Mac Allister  (Liverpool / PL) ---
+kg:MacAllister a kg:Player ;
+    kg:playerName "Alexis Mac Allister" ;
+    kg:age 26 ;
+    kg:position "Midfielder" ;
+    kg:marketValue 70.0 ;
+    kg:goals 10 ;
+    kg:assists 8 ;
+    kg:playsFor kg:Liverpool ;
+    kg:hasNationality kg:Argentina .
+
+# --- Cody Gakpo  (Liverpool / PL) ---
+kg:Gakpo a kg:Player ;
+    kg:playerName "Cody Gakpo" ;
+    kg:age 25 ;
+    kg:position "Striker" ;
+    kg:marketValue 65.0 ;
+    kg:goals 23 ;
+    kg:assists 6 ;
+    kg:playsFor kg:Liverpool ;
+    kg:hasNationality kg:Netherlands .
+
+# --- Cole Palmer  (Chelsea / PL) ---
+kg:Palmer a kg:Player ;
+    kg:playerName "Cole Palmer" ;
+    kg:age 22 ;
+    kg:position "Midfielder" ;
+    kg:marketValue 100.0 ;
+    kg:goals 24 ;
+    kg:assists 15 ;
+    kg:playsFor kg:Chelsea ;
+    kg:hasNationality kg:England .
+
+# --- Nicolas Jackson  (Chelsea / PL) ---
+kg:Jackson a kg:Player ;
+    kg:playerName "Nicolas Jackson" ;
+    kg:age 23 ;
+    kg:position "Striker" ;
+    kg:marketValue 60.0 ;
+    kg:goals 17 ;
+    kg:assists 7 ;
+    kg:playsFor kg:Chelsea ;
+    kg:hasNationality kg:Senegal .
+
+# ============================================================
+# ABox: Transfers
+# ============================================================
+
+kg:Transfer_Mbappe_PSG_RealMadrid a kg:Transfer ;
+    kg:involvesPlayer kg:Mbappe ;
+    kg:transferredFrom kg:PSG ;
+    kg:transferredTo kg:RealMadrid ;
+    kg:transferFee 0.0 ;
+    kg:transferYear 2024 .
+
+kg:Transfer_Bellingham_BVB_RealMadrid a kg:Transfer ;
+    kg:involvesPlayer kg:Bellingham ;
+    kg:transferredFrom kg:BVB ;
+    kg:transferredTo kg:RealMadrid ;
+    kg:transferFee 103.0 ;
+    kg:transferYear 2023 .
+
+kg:Transfer_Haaland_BVB_ManCity a kg:Transfer ;
+    kg:involvesPlayer kg:Haaland ;
+    kg:transferredFrom kg:BVB ;
+    kg:transferredTo kg:ManchesterCity ;
+    kg:transferFee 51.2 ;
+    kg:transferYear 2022 .
+
+kg:Transfer_Kane_Bayern a kg:Transfer ;
+    kg:involvesPlayer kg:Kane ;
+    kg:transferredFrom kg:Arsenal ;
+    kg:transferredTo kg:BayernMunich ;
+    kg:transferFee 100.0 ;
+    kg:transferYear 2023 .
+
+kg:Transfer_Dembele_Barca_PSG a kg:Transfer ;
+    kg:involvesPlayer kg:Dembele ;
+    kg:transferredFrom kg:Barcelona ;
+    kg:transferredTo kg:PSG ;
+    kg:transferFee 50.0 ;
+    kg:transferYear 2023 .
+
+kg:Transfer_Palmer_ManCity_Chelsea a kg:Transfer ;
+    kg:involvesPlayer kg:Palmer ;
+    kg:transferredFrom kg:ManchesterCity ;
+    kg:transferredTo kg:Chelsea ;
+    kg:transferFee 42.5 ;
+    kg:transferYear 2023 .
+
+kg:Transfer_Gakpo_Liverpool a kg:Transfer ;
+    kg:involvesPlayer kg:Gakpo ;
+    kg:transferredFrom kg:BVB ;
+    kg:transferredTo kg:Liverpool ;
+    kg:transferFee 37.0 ;
+    kg:transferYear 2023 .
+
+kg:Transfer_Raphinha_Barca a kg:Transfer ;
+    kg:involvesPlayer kg:Raphinha ;
+    kg:transferredFrom kg:Chelsea ;
+    kg:transferredTo kg:Barcelona ;
+    kg:transferFee 58.0 ;
+    kg:transferYear 2022 .
+
+kg:Transfer_Barcola_PSG a kg:Transfer ;
+    kg:involvesPlayer kg:Barcola ;
+    kg:transferredFrom kg:Juventus ;
+    kg:transferredTo kg:PSG ;
+    kg:transferFee 45.0 ;
+    kg:transferYear 2023 .
+
+kg:Transfer_Saka_Arsenal a kg:Transfer ;
+    kg:involvesPlayer kg:Saka ;
+    kg:transferredFrom kg:Arsenal ;
+    kg:transferredTo kg:Arsenal ;
+    kg:transferFee 0.0 ;
+    kg:transferYear 2023 .
+
+kg:Transfer_ViniciusJr_Extension a kg:Transfer ;
+    kg:involvesPlayer kg:ViniciusJr ;
+    kg:transferredFrom kg:RealMadrid ;
+    kg:transferredTo kg:RealMadrid ;
+    kg:transferFee 200.0 ;
+    kg:transferYear 2024 .
+
+kg:Transfer_Lautaro_Inter a kg:Transfer ;
+    kg:involvesPlayer kg:Lautaro ;
+    kg:transferredFrom kg:AtleticoMadrid ;
+    kg:transferredTo kg:Inter ;
+    kg:transferFee 22.0 ;
+    kg:transferYear 2018 .

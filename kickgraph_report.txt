@@ -1,0 +1,189 @@
+══════════════════════════════════════════════════════════════════════
+  KickGraph — Semantic Football Intelligence System
+  Automated Ontology & Query Report
+  Generated : 2026-07-13 22:43:20
+  Source    : kickgraph_ontology.ttl
+  Triples   : 575
+══════════════════════════════════════════════════════════════════════
+
+══════════════════════════════════════════════════════════════════════
+  1. ONTOLOGY METADATA
+══════════════════════════════════════════════════════════════════════
+
+  IRI         : http://kickgraph.io/ontology
+  Version     : 1.0.0
+  Format      : Turtle (.ttl) / OWL 2 DL
+  Prefixes    : kg: | rdf: | rdfs: | owl: | xsd: | dc:
+
+
+══════════════════════════════════════════════════════════════════════
+  2. CLASS DEFINITIONS  (TBox)
+══════════════════════════════════════════════════════════════════════
+
+  kg:Player            — A professional football player.
+  kg:Club              — A professional football club.
+  kg:League            — A football league or competition.
+  kg:Manager           — A football club manager / head coach.
+  kg:Nation            — A country or nation state.
+  kg:Transfer          — A player transfer event between two clubs.
+
+
+══════════════════════════════════════════════════════════════════════
+  3. OWL AXIOMS
+══════════════════════════════════════════════════════════════════════
+
+  [Disjoint classes]
+    Player ⊓ Manager ≡ ⊥  (Player and Manager are disjoint)
+
+  [Exact cardinality]
+    Club ⊑ (competesIn exactly 1 League)
+
+  [Min qualified cardinality]
+    Player ⊑ (hasNationality min 1 Nation)
+
+
+══════════════════════════════════════════════════════════════════════
+  4. OBJECT PROPERTIES
+══════════════════════════════════════════════════════════════════════
+
+  Property               Domain           Range      Description
+  ──────────────────────────────────────────────────────────────────────
+  kg:playsFor            Player           Club       Player currently plays for Club
+  kg:managedBy           Club             Manager    Club is managed by Manager
+  kg:competesIn          Club             League     Club competes in League
+  kg:belongsTo           League           Nation     League belongs to Nation
+  kg:transferredTo       Transfer         Club       Transfer destination club
+  kg:transferredFrom     Transfer         Club       Transfer source club
+  kg:involvesPlayer      Transfer         Player     Player involved in Transfer
+  kg:hasNationality      Player|Manager   Nation     Person has nationality of Nation
+
+
+══════════════════════════════════════════════════════════════════════
+  5. DATATYPE PROPERTIES
+══════════════════════════════════════════════════════════════════════
+
+  Property               Domain           Range          Description
+  ──────────────────────────────────────────────────────────────────────────
+  kg:playerName          Player           xsd:string     Full name of the player
+  kg:managerName         Manager          xsd:string     Full name of the manager
+  kg:clubName            Club             xsd:string     Official club name
+  kg:leagueName          League           xsd:string     Official league name
+  kg:nationName          Nation           xsd:string     Name of the nation
+  kg:age                 Player|Manager   xsd:integer    Age in years
+  kg:position            Player           xsd:string     Playing position
+  kg:marketValue         Player           xsd:decimal    Market value (€ millions)
+  kg:goals               Player           xsd:integer    Goals scored this season
+  kg:assists             Player           xsd:integer    Assists provided this season
+  kg:transferFee         Transfer         xsd:decimal    Transfer fee (€ millions)
+  kg:transferYear        Transfer         xsd:integer    Year of transfer
+
+
+══════════════════════════════════════════════════════════════════════
+  6. INSTANCE COUNTS  (ABox)
+══════════════════════════════════════════════════════════════════════
+
+  Player         25  █████████████████████████
+  Club           12  ████████████
+  League          5  █████
+  Manager        10  ██████████
+  Nation         18  ██████████████████
+  Transfer       12  ████████████
+
+  Total instances : 82
+  Total triples   : 575
+
+
+══════════════════════════════════════════════════════════════════════
+  7. SPARQL QUERY RESULTS
+══════════════════════════════════════════════════════════════════════
+
+
+  Query 1: Strikers / Forwards playing in the Premier League
+  ────────────────────────────────────────────────────────────
+  playerName       position  clubName         goals  assists
+  ───────────────  ────────  ───────────────  ─────  ───────
+  Erling Haaland   Striker   Manchester City  31     5      
+  Mohamed Salah    Forward   Liverpool FC     27     14     
+  Cody Gakpo       Striker   Liverpool FC     23     6      
+  Bukayo Saka      Forward   Arsenal FC       18     14     
+  Nicolas Jackson  Striker   Chelsea FC       17     7      
+
+  → 5 result(s)
+
+
+  Query 2: Clubs managed by a manager aged over 50
+  ────────────────────────────────────────────────────────────
+  clubName             managerName      age  leagueName    
+  ───────────────────  ───────────────  ───  ──────────────
+  Real Madrid          Carlo Ancelotti  65   La Liga       
+  FC Barcelona         Hansi Flick      59   La Liga       
+  Atlético Madrid      Diego Simeone    54   La Liga       
+  Paris Saint-Germain  Luis Enrique     54   Ligue 1       
+  Manchester City      Pep Guardiola    53   Premier League
+
+  → 5 result(s)
+
+
+  Query 3: Players with more than 20 goals this season
+  ────────────────────────────────────────────────────────────
+  playerName          goals  assists  clubName             leagueName    
+  ──────────────────  ─────  ───────  ───────────────────  ──────────────
+  Erling Haaland      31     5        Manchester City      Premier League
+  Harry Kane          30     9        Bayern Munich        Bundesliga    
+  Kylian Mbappé       28     8        Real Madrid          La Liga       
+  Mohamed Salah       27     14       Liverpool FC         Premier League
+  Lautaro Martínez    25     8        Inter Milan          Serie A       
+  Raphinha            24     13       FC Barcelona         La Liga       
+  Cole Palmer         24     15       Chelsea FC           Premier League
+  Robert Lewandowski  23     6        FC Barcelona         La Liga       
+  Cody Gakpo          23     6        Liverpool FC         Premier League
+  Vinícius Jr.        22     11       Real Madrid          La Liga       
+  Phil Foden          21     9        Manchester City      Premier League
+  Ousmane Dembélé     21     16       Paris Saint-Germain  Ligue 1       
+
+  → 12 result(s)
+
+
+  Query 4: Transfers with fee above €80 million
+  ────────────────────────────────────────────────────────────
+  playerName       transferFee  fromClub           toClub         year
+  ───────────────  ───────────  ─────────────────  ─────────────  ────
+  Vinícius Jr.     200.0        Real Madrid        Real Madrid    2024
+  Jude Bellingham  103.0        Borussia Dortmund  Real Madrid    2023
+  Harry Kane       100.0        Arsenal FC         Bayern Munich  2023
+
+  → 3 result(s)
+
+
+  Query 5: Nations with most players in La Liga
+  ────────────────────────────────────────────────────────────
+  nationName  playerCount
+  ──────────  ───────────
+  Spain       3          
+  France      2          
+  Brazil      2          
+  England     1          
+  Germany     1          
+
+  → 5 result(s)
+
+
+══════════════════════════════════════════════════════════════════════
+  8. SUMMARY
+══════════════════════════════════════════════════════════════════════
+
+  KickGraph models the world football ecosystem as a fully
+  structured OWL 2 DL ontology with:
+    • 6 named classes with disjointness and cardinality axioms
+    • 8 object properties covering club, player & transfer relations
+    • 12 datatype properties for attributes and statistics
+    • 25 players spanning 5 top European leagues
+    • 12 clubs, 5 leagues, 18 nations, 10 managers
+    • 12 transfer events captured as first-class resources
+
+  The ontology is queryable via SPARQL (kickgraph_query.py)
+  and visualised as an interactive graph (kickgraph_viz.py).
+
+══════════════════════════════════════════════════════════════════════
+  End of Report — KickGraph v1.0
+══════════════════════════════════════════════════════════════════════
